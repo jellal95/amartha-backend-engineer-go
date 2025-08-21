@@ -1,0 +1,246 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Loan Service API",
+    "description": "API for managing loans (create, approve, invest, disburse) - Amartha Backend Test",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080/api"
+    }
+  ],
+  "paths": {
+    "/loans": {
+      "post": {
+        "summary": "Create Loan",
+        "tags": ["Loan"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLoanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Loan created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebResponseLoan"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List Loans",
+        "tags": ["Loan"],
+        "parameters": [
+          { "name": "state", "in": "query", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of loans",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebResponseLoans"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loans/{id}": {
+      "get": {
+        "summary": "Get Loan by ID",
+        "tags": ["Loan"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Loan detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebResponseLoan"
+                }
+              }
+            }
+          },
+          "404": { "description": "Loan not found" }
+        }
+      }
+    },
+    "/loans/{id}/approve": {
+      "post": {
+        "summary": "Approve Loan",
+        "tags": ["Loan"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveLoanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Loan approved",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WebResponseLoan" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loans/{id}/invest": {
+      "post": {
+        "summary": "Invest Loan",
+        "tags": ["Loan"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/InvestLoanRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Investment added",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WebResponseLoan" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loans/{id}/disburse": {
+      "post": {
+        "summary": "Disburse Loan",
+        "tags": ["Loan"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DisburseLoanRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Loan disbursed",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WebResponseLoan" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateLoanRequest": {
+        "type": "object",
+        "properties": {
+          "borrowerId": { "type": "string" },
+          "principal": { "type": "number" },
+          "rate": { "type": "number" },
+          "roi": { "type": "number" }
+        },
+        "required": ["borrowerId", "principal", "rate", "roi"]
+      },
+      "ApproveLoanRequest": {
+        "type": "object",
+        "properties": {
+          "validatorId": { "type": "string" },
+          "proofUrl": { "type": "string" },
+          "date": { "type": "string", "format": "date-time" }
+        },
+        "required": ["validatorId", "proofUrl", "date"]
+      },
+      "InvestLoanRequest": {
+        "type": "object",
+        "properties": {
+          "investorId": { "type": "string" },
+          "amount": { "type": "number" }
+        },
+        "required": ["investorId", "amount"]
+      },
+      "DisburseLoanRequest": {
+        "type": "object",
+        "properties": {
+          "officerId": { "type": "string" },
+          "docUrl": { "type": "string" },
+          "date": { "type": "string", "format": "date-time" }
+        },
+        "required": ["officerId", "docUrl", "date"]
+      },
+      "LoanResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "borrowerId": { "type": "string" },
+          "principal": { "type": "number" },
+          "rate": { "type": "number" },
+          "roi": { "type": "number" },
+          "agreementUrl": { "type": "string", "nullable": true },
+          "state": { "type": "string" }
+        }
+      },
+      "PageMetadata": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer" },
+          "size": { "type": "integer" },
+          "totalItem": { "type": "integer" },
+          "totalPage": { "type": "integer" }
+        }
+      },
+      "WebResponseLoan": {
+        "type": "object",
+        "properties": {
+          "data": { "$ref": "#/components/schemas/LoanResponse" }
+        }
+      },
+      "WebResponseLoans": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LoanResponse" }
+          },
+          "paging": { "$ref": "#/components/schemas/PageMetadata" }
+        }
+      }
+    }
+  }
+}
